@@ -49,7 +49,7 @@ Prerequisites: Docker Engine and Docker Compose.
 4. Django admin is at http://localhost:8000/admin/.
 5. FastAPI docs are at http://localhost:8001/docs.
 
-The initial scaffold will be added incrementally. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for service boundaries and [docs/ROADMAP.md](docs/ROADMAP.md) for delivery phases.
+The repository is being structured around the existing v1 Django implementation. V2 preserves its domain model and workflows, introduces FastAPI as the API boundary for data access and transfer, and adopts React for the new client.
 
 ## Bank and UPI synchronisation
 
