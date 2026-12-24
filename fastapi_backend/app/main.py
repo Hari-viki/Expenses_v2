@@ -58,7 +58,7 @@ class TransferInput(BaseModel):
     amount: int = Field(gt=0)
 
 class BikeTripInput(BaseModel):
-    date: Optional[datetime] = None
+    date: Optional[date] = None
     petrol_amount: int = Field(default=0, ge=0)
     start_trip: int = Field(default=0, ge=0)
     end_trip: int = Field(default=0, ge=0)
@@ -84,7 +84,7 @@ def expense_json(row):
         "id": row.id, "date": row.date.isoformat(), "bank": row.bank,
         "amount": int(row.amount), "extra_amount": str(row.extra_amount),
         "total_amount": int(row.total_amount), "balance_amount": int(row.balance_amount),
-        "description": row.description,
+        "description": row.description, "is_transfer": row.is_transfer,
     }
 
 @app.get("/health")
