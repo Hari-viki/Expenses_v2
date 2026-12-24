@@ -1,0 +1,183 @@
+{% extends 'layout/layout.html' %} {% load static %} {% block title %}Signup{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css\auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <div class="auth-wrapper">
+        <div class="row auth-card g-0" style="max-width: 950px;">
+            <!-- LEFT -->
+
+            <div class="col-md-5">
+                <div class="auth-left">
+                    <span class="auth-eyebrow">Ledger Access</span>
+
+                    <h2>Create Account</h2>
+
+                    <p>Join Expense Manager and manage expenses, banks and financial transactions securely.</p>
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+
+            <div class="col-md-7">
+                <div class="auth-right">
+                    <h3 class="auth-title">Signup</h3>
+
+                    <p class="auth-subtitle">Create your account</p>
+
+                    <!-- MESSAGES -->
+
+                    {% if messages %} {% for message in messages %}
+
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        {{ message }}
+
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    {% endfor %} {% endif %}
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- IMAGE PREVIEW -->
+
+                        <div class="text-center">
+                            <div class="auth-preview-box d-none"
+                                id="previewBox">
+
+                                <img id="previewImage"
+                                    alt="Preview">
+
+                            </div>
+                        </div>
+
+                        <!-- PROFILE -->
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Profile Picture
+                                <span class="text-muted normal-case"> (optional) </span>
+                            </label>
+
+                            <input
+                                type="file"
+                                name="profile_picture"
+                                id="profilePicInput"
+                                class="form-control"
+                                accept="image/*"
+                            />
+                        </div>
+
+                        <!-- USERNAME -->
+
+                        <div class="mb-3">
+                            <label class="form-label"> Username </label>
+
+                            <input
+                                type="text"
+                                name="username"
+                                class="form-control"
+                                placeholder="Enter Username"
+                                required
+                            />
+                        </div>
+
+                        <!-- EMAIL -->
+
+                        <div class="mb-3">
+                            <label class="form-label"> Email </label>
+
+                            <input type="email" name="email" class="form-control" placeholder="Enter Email" />
+                        </div>
+
+                        <!-- PASSWORD -->
+
+                        <div class="mb-4">
+                            <label class="form-label"> Password </label>
+
+                            <div class="input-group">
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    class="form-control"
+                                    placeholder="Enter Password"
+                                    required
+                                />
+
+                                <button type="button" class="btn btn-outline-secondary" id="togglePassword">
+                                    <i class="bi bi-eye-slash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- BUTTON -->
+
+                        <button type="submit" class="btn btn-primary w-100">Signup</button>
+                    </form>
+
+                    <div class="auth-link">
+                        Already have an account?
+
+                        <a href="{% url 'login' %}"> Login </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("togglePassword").addEventListener("click", function () {
+        const password = document.getElementById("password");
+
+        const icon = this.querySelector("i");
+
+        if (password.type === "password") {
+            password.type = "text";
+
+            icon.classList.replace("bi-eye", "bi-eye-slash");
+        } else {
+            password.type = "password";
+
+            icon.classList.replace("bi-eye-slash", "bi-eye");
+        }
+    });
+
+    document
+    .getElementById('profilePicInput')
+    .addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        const previewBox =
+            document.getElementById('previewBox');
+
+        const previewImage =
+            document.getElementById('previewImage');
+
+        if (file) {
+
+            previewImage.src =
+                URL.createObjectURL(file);
+
+            previewBox.classList.remove('d-none');
+
+        } else {
+
+            previewBox.classList.add('d-none');
+
+            previewImage.src = '';
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

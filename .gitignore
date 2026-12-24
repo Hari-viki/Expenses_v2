@@ -1,39 +1,29 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.venv/
-venv/
-env/
-
-# Django
-*.sqlite3
-media/
-staticfiles/
-
-# Node
-node_modules/
-dist/
-build/
-.vite/
-
-# Environment and secrets
+# Secrets
 .env
 .env.*
 !.env.example
 *.pem
 *.key
-
-# Editors / OS
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.db
+.venv/
+venv/
+.pytest_cache/
+# Django
+media/
+staticfiles/
+# Frontend
+node_modules/
+dist/
+.vite/
+# Editors
 .vscode/
 .idea/
 .DS_Store
-Thumbs.db
-
-# Local data
+# Financial exports
 *.csv
 *.xlsx
-*.db
+*.jsonl

@@ -1,0 +1,129 @@
+{% extends 'layout/layout.html' %}
+
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+{% endblock %}
+
+{% block content %}
+
+<div class="container ledger-wrap">
+    <!-- WELCOME -->
+
+    <div class="ledger-hero">
+        <div class="ledger-stamp">Account&nbsp;Active</div>
+
+        <h3>Welcome, {{ request.user.username }}</h3>
+
+        <p>Manage your expenses and financial activity</p>
+    </div>
+
+    <!-- SUMMARY -->
+
+    <div class="row g-2 summary-row">
+        <!-- Total Expense -->
+
+        <div class="col-4">
+            <div class="summary-card">
+                <div class="summary-eyebrow">Total Expense</div>
+
+                <h3 class="summary-value text-expense">₹ {{ total_expense }}</h3>
+
+                <div class="summary-bar bar-expense"></div>
+            </div>
+        </div>
+
+        <!-- Total Income -->
+
+        <div class="col-4">
+            <div class="summary-card">
+                <div class="summary-eyebrow">Total Income</div>
+
+                <h3 class="summary-value text-income">₹ {{ total_income }}</h3>
+
+                <div class="summary-bar bar-income"></div>
+            </div>
+        </div>
+
+        <!-- Current Balance -->
+
+        <div class="col-4">
+            <div class="summary-card">
+                <div class="summary-eyebrow">Current Balance</div>
+
+                <h3 class="summary-value text-balance">₹ {{ current_balance }}</h3>
+
+                <div class="summary-bar bar-balance"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ICON MENU -->
+
+    <div class="row g-3">
+        <!-- HOME -->
+
+        <div class="col-6 col-md-3">
+            <a href="{% url 'home_dashboard' %}" class="menu-card" style="--accent: var(--blue);">
+                <div class="menu-icon"><i class="bi bi-house-door-fill"></i></div>
+
+                <h6>Dashboard</h6>
+            </a>
+        </div>
+
+        <!-- EXPENSE -->
+
+        <div class="col-6 col-md-3">
+            <a href="{% url 'expenses' %}" class="menu-card" style="--accent: var(--coral);">
+                <div class="menu-icon"><i class="bi bi-wallet2"></i></div>
+
+                <h6>Expenses</h6>
+            </a>
+        </div>
+
+        <!-- Payment -->
+
+        <!-- <div class="col-6 col-md-3">
+            <a href="{% url 'payment_method' %}" class="menu-card" style="--accent: var(--gold);">
+                <div class="menu-icon"><i class="bi bi-credit-card-fill"></i></div>
+
+                <h6>Payment</h6>
+            </a>
+        </div> -->
+
+        <!-- REPORT -->
+
+        <div class="col-6 col-md-3">
+            <a href="{% url 'report_expense' %}" class="menu-card" style="--accent: var(--green);">
+                <div class="menu-icon"><i class="bi bi-bar-chart-fill"></i></div>
+
+                <h6>Report</h6>
+            </a>
+        </div>
+
+        <!-- BIKE -->
+
+        <!-- <div class="col-6 col-md-3">
+            <a href="{% url 'bike_expenses' %}" class="menu-card" style="--accent: var(--purple);">
+                <div class="menu-icon"><i class="bi bi-bicycle"></i></div>
+
+                <h6>Bike</h6>
+            </a>
+        </div> -->
+
+        <!-- LOGOUT -->
+
+        <div class="col-6 col-md-3">
+            <a href="{% url 'logout' %}" class="menu-card" style="--accent: var(--text-dim);">
+                <div class="menu-icon"><i class="bi bi-box-arrow-right"></i></div>
+
+                <h6>Logout</h6>
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

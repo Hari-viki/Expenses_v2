@@ -1,0 +1,330 @@
+{% extends 'layout/layout.html' %}
+{% load static %}
+
+{% block title %}Expenses{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-7">
+
+            <h4 class="mb-4 text-center">Expenses</h4>
+
+            <!-- ➕ ADD EXPENSE FORM -->
+            <div class="card p-3 mb-4 shadow-sm">
+                <form method="POST" id="expenseForm">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Bank</label>
+                        <select name="bank" id="bankSelect" class="form-select" required>
+                            <option value="">-- Select Bank --</option>
+                            {% for bank in bank_selection %}
+                                <option value="{{ bank.name }}">{{ bank.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Date
+                            </label>
+                            <input type="date"
+                                name="date"
+                                id="date"
+                                value="{{ today|date:'Y-m-d' }}"
+                                class="form-control">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                Extra Amount
+                            </label>
+                            <input type="number"
+                                name="extra_amount"
+                                class="form-control"
+                                placeholder="Enter Extra Amount to add"
+                                value="0">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Expense Amount</label>
+                        <input type="number" name="amount" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <input type="text" name="description" class="form-control" required>
+                    </div>
+
+                    <div class="row g-3">
+                        
+                        <div class="col-6">
+                            <button type="submit" class="btn btn-primary w-100">
+                                Add Expense
+                            </button>
+                        </div>
+
+                        <div class="col-6">
+                            <button type="button"  class="btn btn-success w-100"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#transferModal">
+                                Self Transfer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- FILTER FORM -->
+            <div class="card p-3 mb-4 shadow-sm">
+                <form method="GET">
+                    <div class="row g-2 align-items-end">
+
+                        <!-- MONTH -->
+                        <div class="col-12 col-sm-3">
+                            <label class="form-label fw-semibold mb-1">Month</label>
+                            <select name="month" class="form-select">
+                                <option value="">All Months</option>
+                                {% for num, name in months %}
+                                <option value="{{ num }}"
+                                    {% if request.GET.month == num|stringformat:"s" %}selected{% endif %}>
+                                    {{ name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- BANK -->
+                        <div class="col-12 col-sm-3">
+                            <label class="form-label fw-semibold mb-1">Bank</label>
+                            <select name="bank" class="form-select">
+                                <option value="">All Banks</option>
+                                {% for b in banks %}
+                                <option value="{{ b }}"
+                                    {% if selected_bank|lower == b|lower %}selected{% endif %}>
+                                    {{ b }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- SEARCH -->
+                        <div class="col-12 col-sm-4">
+                            <label class="form-label fw-semibold mb-1">Search</label>
+                            <input type="text"
+                                name="search"
+                                value="{{ request.GET.search }}"
+                                placeholder="Search description..."
+                                class="form-control">
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="col-6 col-sm-2 d-grid gap-1">
+                            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                            <a href="{% url 'expenses' %}" class="btn btn-secondary btn-sm text-center">Reset</a>
+                        </div>
+
+                    </div>
+                </form>
+
+                <!-- TOTAL -->
+                <div class="alert alert-info text-center mt-3 mb-0 py-2">
+                    Total Spent: ₹ <strong><span id="totalBox">{{ total_spent }}</span></strong>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal fade" id="transferModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                {% if messages %}
+                    <div class="p-3">
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show"
+                                role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert">
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <div class="modal-header">
+                    <h5 class="modal-title"> Self Transfer </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="POST" action="{% url 'self_transfer' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label"> From Bank </label>
+                            <select name="from_bank" class="form-select" required>
+                                {% for bank in bank_selection %}
+                                <option value="{{ bank.name }}">
+                                    {{ bank.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label"> To Bank </label>
+                            <select name="to_bank" class="form-select" required>
+                                {% for bank in bank_selection %}
+                                <option value="{{ bank.name }}">
+                                    {{ bank.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label"> Amount </label>
+                            <input type="number" name="amount" class="form-control"
+                                placeholder="Enter Amount" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Close
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            Transfer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPENSE TABLE — full width, scrollable on mobile -->
+    <div class="table-responsive rounded shadow-sm mb-4">
+        <table class="table table-bordered text-center mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <!-- <th>Total</th> -->
+                    <th>Extra Amount</th>
+                    <th>Expense</th>
+                    <th>Balance</th>
+                    <th>Bank</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody id="expenseTable">
+                {% for exp in expenses %}
+                <tr>
+                    <td>{{ exp.date }}</td>
+                    <!-- <td>₹ {{ exp.total_amount }}</td> -->
+                     <td class="text-primary fw-semibold">
+                        ₹ {{ exp.extra_amount }}
+                    </td>
+                    <td class="text-danger fw-semibold">₹ {{ exp.amount }}</td>
+                    <td class="text-success fw-semibold">₹ {{ exp.balance_amount }}</td>
+                    <td>{{ exp.bank }}</td>
+                    <td>{{ exp.description }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-muted py-4">No expenses found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- AJAX Submit -->
+<script>
+document.getElementById("expenseForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const formData = new FormData(form);
+
+    fetch("", {
+        method: "POST",
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        const row = `
+            <tr>
+                <td>${data.date}</td>
+                <td class="text-primary fw-semibold">
+                    ₹ ${data.extra_amount}
+                </td>
+
+                <td class="text-danger fw-semibold">₹ ${data.amount}</td>
+                <td class="text-success fw-semibold">₹ ${data.balance}</td>
+                <td>${data.bank}</td>
+                <td>${data.description}</td>
+            </tr>
+        `;
+        document.getElementById("expenseTable").insertAdjacentHTML("afterbegin", row);
+        document.getElementById("totalBox").innerText = data.total_spent;
+        form.reset();
+    })
+    .catch(err => console.error("Submit error:", err));
+});
+
+document.getElementById('bankSelect').addEventListener('change', function () {
+
+    let bank = this.value;
+
+    if (!bank) return;
+
+    fetch(`/get-bank-total/?bank=${bank}`)
+        .then(response => response.json())
+        .then(data => {
+
+            // ✅ Total Amount
+            document.getElementById('totalInput').value =
+                data.total || 0;
+
+            // ✅ Current Balance
+            document.getElementById('currentBalance').value =
+                data.balance || 0;
+
+        });
+
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const dateInput = document.getElementById("date");
+    if (!dateInput.value) {
+        dateInput.value = new Date().toISOString().split("T")[0];
+    }
+});
+
+</script>
+
+{% if messages %}
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const transferModal = new bootstrap.Modal(
+            document.getElementById('transferModal')
+        );
+
+        transferModal.show();
+
+    });
+
+</script>
+
+{% endif %}
+{% endblock %}
