@@ -1,7 +1,7 @@
 """Export v1-compatible Django domain data to a local JSON backup.
 
 Run from repository root after installing django_backend requirements:
-  PYTHONPATH=django_backend python scripts/export_v1_data.py --output /secure/path/expenses-export.json
+  SQLITE_PATH=/absolute/path/to/v1/db.sqlite3 PYTHONPATH=django_backend python scripts/export_v1_data.py --output /secure/path/expenses-export.json
 
 The export contains personal financial data and password hashes. Keep it private,
 encrypt it at rest, and never commit the output to Git.
@@ -31,7 +31,7 @@ def main():
     User = get_user_model()
     payload = {
         "format_version": 1,
-        "users": serialize(User, ["id", "username", "email", "password", "is_active", "is_staff", "date_joined", "profile_picture"]),
+        "users": serialize(User, ["id", "username", "email", "password", "first_name", "last_name", "is_active", "is_staff", "is_superuser", "date_joined", "last_login", "profile_picture"]),
         "banks": serialize(Bank, ["id", "name"]),
         "expenses": serialize(ExpensesList, ["id", "user_id", "bank", "date", "total_amount", "amount", "balance_amount", "extra_amount", "description"]),
         "bike_expenses": serialize(BikeExpensesList, ["id", "user_id", "bike_image", "date", "petrol_amount", "start_trip", "end_trip", "mileage", "licence_image", "rc_image", "insurance_image"]),
