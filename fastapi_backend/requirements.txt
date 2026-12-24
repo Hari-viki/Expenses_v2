@@ -4,3 +4,5 @@ pydantic>=2.8
 PyJWT>=2.9
 Django==6.0.4
 psycopg[binary]>=3.2,<4
+
+Pillow>=10.4
